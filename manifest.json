@@ -1,0 +1,20 @@
+{
+  "name": "정비메이트 — 공식 센터 vs 전문 사설 수리비 구조 비교",
+  "short_name": "정비메이트",
+  "description": "보증 만료 수입차·전기차 정비를 위한 증상 체크리스트, 공식 센터 vs 등록 전문 사설 비용 구조 10초 비교, 정비견적서·부품 구분 가이드.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0369a1",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

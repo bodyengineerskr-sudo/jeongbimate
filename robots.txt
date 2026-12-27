@@ -1,0 +1,6 @@
+# 정비메이트 (JeongbiMate) — 정적 사이트
+User-agent: *
+Allow: /
+Disallow: /tests/
+
+Sitemap: https://bodyengineerskr-sudo.github.io/jeongbimate/sitemap.xml
