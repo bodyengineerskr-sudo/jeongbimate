@@ -19,7 +19,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.json">
 <script>try{if(localStorage.getItem('evd_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
-<link rel="stylesheet" href="styles.css?v=20261227v12">
+<link rel="stylesheet" href="styles.css?v=20261227v13">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -263,6 +263,50 @@
     <p class="notice notice-warn diag-defense" id="diag-defense">정비메이트는 자동차정비업 등록이 확인된 전문 업체와 차주를 연결하는 정보 비교 플랫폼이며, 직접 정비를 수행하지 않습니다. 제공되는 증상 체크리스트와 비용 구조 안내는 참고용이며 차량 실차 진단 결과에 따라 실제 견적은 크게 달라질 수 있습니다. 모든 정비 의뢰 시 자동차관리법 제58조에 따른 서면 정비견적서 및 부품(순정/OEM/재생) 구분, 작업 보증 기간을 해당 정비업체로부터 직접 교부·확인하시기 바랍니다.</p>
   </section>
 
+  <!-- ===================== v1.3 내 주변 가장 가까운 3곳 ===================== -->
+  <section class="card nearby-panel" id="nearby" aria-labelledby="nearby-title">
+    <div class="card-head">
+      <span class="quiz-badge">내 주변 3곳 · 공공데이터</span>
+      <h2 id="nearby-title">📍 내 주변 가장 가까운 3곳 찾기</h2>
+      <p class="hint">전국 등록 자동차정비업체 <strong>34,547곳</strong>(영업 중) 중 <strong>내 위치나 고른 지역에서 가장 가까운 3곳</strong>만 보여 드립니다. 업체 전체 목록은 나열하지 않아요.</p>
+    </div>
+
+    <div class="nearby-search">
+      <div class="nearby-row">
+        <button type="button" class="btn btn-primary" id="nearby-gps-btn">📍 내 위치(GPS)로 가까운 3곳 찾기</button>
+        <span class="nearby-status" id="nearby-status" role="status" aria-live="polite"></span>
+      </div>
+      <p class="hint nearby-gps-note">위치 좌표(GPS)는 이 브라우저 안에서만 가까운 순서 계산에 사용되며 서버로 전송·저장되지 않습니다.</p>
+
+      <div class="nearby-fallback">
+        <p class="hint">위치 권한이 없거나 PC라면 — 시·도를 고르고 시·군·구·동·도로명·업체명을 입력해 검색하세요.</p>
+        <div class="nearby-fields">
+          <select class="input" id="nearby-sido" aria-label="시·도 선택">
+            <option value="">시·도 선택</option>
+          </select>
+          <input class="input" id="nearby-q" type="search" placeholder="예: 해운대, 분당, 업체명" aria-label="지역·업체명 검색어" autocomplete="off" maxlength="40">
+          <button type="button" class="btn" id="nearby-search-btn">가까운 3곳 검색</button>
+        </div>
+      </div>
+
+      <div class="nearby-chips" id="nearby-chips" role="group" aria-label="연락처·업종 필터">
+        <button type="button" class="nearby-chip is-active" data-opt="only" aria-pressed="true">전화 있는 곳만</button>
+        <button type="button" class="nearby-chip" data-opt="all" aria-pressed="false">전체</button>
+        <span class="nearby-chip-sep" aria-hidden="true"></span>
+        <button type="button" class="nearby-chip is-active" data-type="all" aria-pressed="true">업종 전체</button>
+        <button type="button" class="nearby-chip" data-type="1" aria-pressed="false">종합</button>
+        <button type="button" class="nearby-chip" data-type="2" aria-pressed="false">소형</button>
+        <button type="button" class="nearby-chip" data-type="3" aria-pressed="false">전문</button>
+      </div>
+
+      <p class="hint nearby-meta">출처: 국토교통부·지방자치단체 전국자동차정비업체표준데이터(영업 중, 2026-03~11 기준일) · 전화번호 18,417곳(53.3%) · '직선 N km'는 원본 제공 좌표 기준, '약 N km · 행정구역 중심 기준'은 행정구역 중심 근사 좌표입니다.</p>
+    </div>
+
+    <div class="nearby-result" id="nearby-result">
+      <p class="nearby-empty" id="nearby-empty">위치 버튼을 누르거나 시·도를 골라 검색하면 가장 가까운 3곳을 보여 드립니다.</p>
+    </div>
+  </section>
+
   <!-- ===================== v1.1 바로 해결 — 공식 해결처 · 통화 질문 3 · FAQ 6 ===================== -->
   <section class="card help-panel" id="help" aria-labelledby="help-title">
     <div class="card-head">
@@ -500,7 +544,8 @@
   <div class="wrap"><div class="notice notice-warn">10초 비교 진단과 사전 견적 요청서는 JavaScript를 사용합니다. 브라우저에서 JavaScript를 허용해 주세요. 법적 고지와 가이드 본문은 JavaScript 없이도 확인할 수 있습니다.</div></div>
 </noscript>
 
-<script src="data/config.js?v=20261227v12"></script>
-<script src="app.js?v=20261227v12"></script>
+<script src="data/config.js?v=20261227v13"></script>
+<script src="app.js?v=20261227v13"></script>
+<script src="nearby.js?v=20261227v13"></script>
 </body>
 </html>
