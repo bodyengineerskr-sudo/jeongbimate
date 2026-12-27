@@ -19,7 +19,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.json">
 <script>try{if(localStorage.getItem('evd_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
-<link rel="stylesheet" href="styles.css?v=20261228v131">
+<link rel="stylesheet" href="styles.css?v=20261228v15">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -299,7 +299,7 @@
         <button type="button" class="nearby-chip" data-type="3" aria-pressed="false">전문</button>
       </div>
 
-      <p class="hint nearby-meta">출처: 국토교통부·지방자치단체 전국자동차정비업체표준데이터(영업 중, 2026-03~11 기준일) · 전화번호 18,417곳(53.3%) · '직선 N km'는 원본 제공 좌표 기준, '약 N km · 행정구역 중심 기준'은 행정구역 중심 근사 좌표입니다.</p>
+      <p class="hint nearby-meta">출처: 국토교통부·지방자치단체 전국자동차정비업체표준데이터(영업 중, 2026-03~11 기준일) · 전화번호 18,417곳(53.3%) · '직선 N km'는 원본 제공 좌표 기준, '약 N km · 행정구역 중심 기준'은 행정구역 중심 근사 좌표입니다(행정구역 중심좌표: 통계청 SGIS (KOGL 제1유형) · vuski/admdongkor (CC BY 4.0)).</p>
     </div>
 
     <div class="nearby-result" id="nearby-result">
@@ -527,6 +527,23 @@
     </div>
   </section>
 
+  <!-- ===================== 가이드 ===================== -->
+<section class="card" id="guides" aria-labelledby="guides-title">
+  <div class="card-head">
+    <h2 id="guides-title">정비 분쟁·전기차 보증 가이드</h2>
+    <p class="hint">서면 정비견적서 발급 의무와 전기차·수입차 고전압 보증 확인 항목을 정리했습니다.</p>
+  </div>
+  <div class="grid-2">
+    <a class="card kp-card" href="guides/repair-estimate-statement-rights.html" style="text-decoration:none">
+      <h4>자동차 정비견적서·명세서 발급 의무와 과다청구 대처법(2026)</h4>
+      <p>자동차관리법 제58조·시행규칙 제134조 · 무상점검 90·60·30일 · 소비자상담센터 1372 · 자동차365 1566-4682</p>
+    </a>
+    <a class="card kp-card" href="guides/ev-high-voltage-warranty-guide.html" style="text-decoration:none">
+      <h4>전기차·수입차 배터리·고전압 보증 확인 및 입고 전 체크리스트</h4>
+      <p>배터리 보증 대표 예시 10년/20만 km·용량 70% · 리콜 조회 080-357-2500 · 고전압 작업 사전 확인 5가지</p>
+    </a>
+  </div>
+</section>
 </main>
 
 <footer class="site-footer">
@@ -544,8 +561,8 @@
   <div class="wrap"><div class="notice notice-warn">10초 비교 진단과 사전 견적 요청서는 JavaScript를 사용합니다. 브라우저에서 JavaScript를 허용해 주세요. 법적 고지와 가이드 본문은 JavaScript 없이도 확인할 수 있습니다.</div></div>
 </noscript>
 
-<script src="data/config.js?v=20261228v131"></script>
-<script src="app.js?v=20261228v131"></script>
-<script src="nearby.js?v=20261228v131"></script>
+<script src="data/config.js?v=20261228v15"></script>
+<script src="app.js?v=20261228v15"></script>
+<script src="nearby.js?v=20261228v15"></script>
 </body>
 </html>
