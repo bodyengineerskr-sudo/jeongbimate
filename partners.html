@@ -14,12 +14,20 @@
 <meta property="og:title" content="등록 전문정비소 파일럿 입점 안내 | 정비메이트">
 <meta property="og:description" content="권역 집중 파일럿 · 등록번호·정비업 유형·EV 자격/장비 검증 체크리스트 · 입점 신청 초안 빌더.">
 <meta property="og:url" content="https://bodyengineerskr-sudo.github.io/jeongbimate/partners.html">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://bodyengineerskr-sudo.github.io/jeongbimate/partners.html">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.json">
 <script>try{if(localStorage.getItem('evd_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=20261227v12">
+<meta property="og:image" content="https://bodyengineerskr-sudo.github.io/jeongbimate/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="정비메이트 — 공식 센터 vs 전문 사설 수리비 10초 비교">
+<meta name="twitter:image" content="https://bodyengineerskr-sudo.github.io/jeongbimate/assets/og-card.png">
+<!-- GA4 gtag.js 전용 (측정 ID G-X8EMM7FNKM) · GTM 컨테이너 미사용 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X8EMM7FNKM"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-X8EMM7FNKM');</script>
 </head>
 <body data-page="partners">
 <a class="skip-link" href="#main">본문 바로가기</a>
@@ -120,9 +128,9 @@
   <!-- ===================== 입점 신청 초안 빌더 ===================== -->
   <section class="card lead-card" id="partner-builder" aria-labelledby="pb-title" style="scroll-margin-top:10px">
     <div class="card-head">
-      <span class="quiz-badge">로컬 저장 · 외부 전송 없음</span>
+      <span class="quiz-badge">서버 접수 · Supabase</span>
       <h2 id="pb-title">입점 신청 초안 빌더</h2>
-      <p class="hint">입력하면 초안이 자동으로 브라우저(localStorage · <code>evd_partner_draft</code>)에 저장됩니다. 복사하거나 JSON으로 내려받아 파일럿 담당자에게 전달할 수 있습니다.</p>
+      <p class="hint">입력하면 초안이 먼저 브라우저(localStorage · <code>evd_partner_draft</code>)에 자동 백업됩니다. <b>'초안 저장'</b>을 누르면 <b>서버(Supabase)로 접수</b>되며, 전송에 실패한 경우에만 이 브라우저에 임시 저장됩니다. 복사하거나 JSON으로 내려받아 파일럿 담당자에게 전달할 수도 있습니다.</p>
     </div>
     <div class="grid-2">
       <div class="field">
@@ -193,7 +201,7 @@
     </div>
     <ol class="steps">
       <li>
-        <span class="steps-text"><b>1. 초안 작성·저장</b><span class="steps-sub">이 페이지의 입점 신청 초안 빌더에서 기본 정보를 입력하고 저장·복사합니다. (브라우저 로컬 저장)</span></span>
+        <span class="steps-text"><b>1. 초안 작성·저장</b><span class="steps-sub">이 페이지의 입점 신청 초안 빌더에서 기본 정보를 입력하고 '초안 저장'을 누르면 브라우저에 백업되고 서버(Supabase)로 접수됩니다.</span></span>
       </li>
       <li>
         <span class="steps-text"><b>2. 서류 확인</b><span class="steps-sub">사업자등록증, 자동차정비업 등록증 사본, 등록 유형별 작업 범위, (EV) 고전압 교육·절연장비 목록을 확인합니다.</span></span>
@@ -219,12 +227,12 @@
   <div class="wrap">
     <p class="footer-defense" id="footer-defense">정비메이트는 자동차정비업 등록이 확인된 전문 업체와 차주를 연결하는 정보 비교 플랫폼이며, 직접 정비를 수행하지 않습니다. 제공되는 증상 체크리스트와 비용 구조 안내는 참고용이며 차량 실차 진단 결과에 따라 실제 견적은 크게 달라질 수 있습니다. 모든 정비 의뢰 시 자동차관리법 제58조에 따른 서면 정비견적서 및 부품(순정/OEM/재생) 구분, 작업 보증 기간을 해당 정비업체로부터 직접 교부·확인하시기 바랍니다.</p>
     <p><strong>정비메이트 (JeongbiMate)</strong> — 보증 만료 수입차·전기차를 위한 증상 체크리스트, 공식 센터 vs 등록 전문 사설 비용 구조 비교, 정비견적서·부품 구분 가이드.</p>
-    <p class="hint">입점 초안은 내 브라우저(localStorage · evd_partner_draft)에만 저장되며 외부로 전송되지 않습니다. 기준일 2026-12-27 · 법령 원문: 국가법령정보센터 자동차관리법 [시행 2026.12.17.] [법률 제21817호] · 같은 법 시행규칙 [시행 2026.12.17.] [국토교통부령 제1653호].</p>
+    <p class="hint">입점 초안은 내 브라우저(localStorage · evd_partner_draft)에 먼저 백업되고 '초안 저장' 시 서버(Supabase · 서울 리전)로 접수됩니다. 전송 실패 시에만 브라우저에 임시 저장됩니다. 개인정보처리방침은 <a href="legal.html#privacy">법적 고지</a>에서 확인하세요. 기준일 2026-12-27 · 법령 원문: 국가법령정보센터 자동차관리법 [시행 2026.12.17.] [법률 제21817호] · 같은 법 시행규칙 [시행 2026.12.17.] [국토교통부령 제1653호].</p>
     <p class="footer-links"><a href="legal.html">법적 고지·출처·개인정보처리방침</a> · <a href="ev-check.html">EV 체크리스트</a> · <a href="quote-guide.html">정비견적서 가이드</a> · <a href="index.html">홈</a></p>
   </div>
 </footer>
 
-<script src="data/config.js"></script>
-<script src="app.js"></script>
+<script src="data/config.js?v=20261227v12"></script>
+<script src="app.js?v=20261227v12"></script>
 </body>
 </html>

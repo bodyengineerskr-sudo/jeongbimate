@@ -1,13 +1,20 @@
 /*!
- * 정비메이트(JeongbiMate) — app.js
- * · 완전 로컬 동작: 외부 전송 0건 · localStorage 키는 evd_* 전용
- *   (evd_theme · evd_leads · evd_ev_check · evd_partner_draft)
+ * 정비메이트(JeongbiMate) — app.js (v1.2)
+ * · 사전 견적 요청서·입점 신청 제출 시 localStorage(evd_leads · evd_partner_draft)에 먼저 백업한 뒤
+ *   Supabase REST(car_leads · car_shops)로 POST · 실패 시에만 "이 브라우저에만 임시 저장"으로 정직하게 안내
+ * · 체크리스트(evd_ev_check)·테마(evd_theme)는 지금도 브라우저에만 저장
+ * · GA4는 gtag.js + 측정 ID(CFG.GA4_MEASUREMENT_ID)만 사용 · PII는 이벤트 파라미터로 보내지 않음
  * · 페이지 구분: body[data-page] = home | ev-check | quote-guide | partners | legal | 404
  */
 (function () {
   "use strict";
 
   var CFG = window.JEONGBIMATE_CONFIG || {};
+  var SB_URL = String(CFG.SUPABASE_URL || "").replace(/\/+$/, "");
+  var SB_KEY = CFG.SUPABASE_ANON_KEY || "";
+  var GA4_ID = CFG.GA4_MEASUREMENT_ID || "";
+  var MSG_OK = "접수 완료 · 서버에 안전하게 저장되었습니다";
+  var MSG_LOCAL = "임시 저장됨 · 서버 전송에 실패해 이 브라우저에만 저장되었습니다 (다시 시도 가능)";
   var LS_THEME = "evd_theme";
   var LS_LEADS = "evd_leads";
   var LS_CHECK = "evd_ev_check";
@@ -39,6 +46,85 @@
     try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) { return false; }
   }
   function lsRemove(key) { try { localStorage.removeItem(key); } catch (e) {} }
+
+  /* ======================================================================
+     v1.2 GA4 이벤트 · Supabase 실연동 도우미
+     ====================================================================== */
+  function trackEvent(name, params) {
+    try {
+      if (typeof window.gtag !== "function") return;
+      var p = {};
+      if (params) {
+        for (var k in params) {
+          if (Object.prototype.hasOwnProperty.call(params, k)) p[k] = params[k];
+        }
+      }
+      if (GA4_ID) p.send_to = GA4_ID;
+      window.gtag("event", name, p);
+    } catch (e) {}
+  }
+
+  function sbConfigured() { return !!(SB_URL && SB_KEY); }
+
+  function sbInsert(table, payload) {
+    if (!sbConfigured()) return Promise.resolve({ ok: false, status: 0, skipped: true });
+    return fetch(SB_URL + "/rest/v1/" + table, {
+      method: "POST",
+      headers: {
+        "apikey": SB_KEY,
+        "Authorization": "Bearer " + SB_KEY,
+        "Content-Type": "application/json",
+        "Prefer": "return=minimal"
+      },
+      body: JSON.stringify(payload)
+    }).then(function (res) {
+      var ok = res.status === 201 || res.status === 200 || res.status === 204;
+      return { ok: ok, status: res.status };
+    }).catch(function () {
+      return { ok: false, status: 0 };
+    });
+  }
+
+  function setConnBadge(mode) {
+    var el = document.getElementById("conn-badge");
+    if (!el) return;
+    var live = mode !== "local" && sbConfigured();
+    el.textContent = live ? "서버 연결됨 · Supabase" : "로컬 임시 저장";
+    el.className = "conn-badge" + (live ? "" : " is-local");
+    el.setAttribute("data-state", live ? "live" : "local");
+  }
+
+  function initConnBadge() {
+    var tools = document.querySelector(".header-tools");
+    if (!tools) return;
+    var el = document.getElementById("conn-badge");
+    if (!el) {
+      el = document.createElement("span");
+      el.id = "conn-badge";
+      el.setAttribute("role", "status");
+      el.setAttribute("aria-live", "polite");
+      el.title = sbConfigured()
+        ? "사전 견적 요청서·입점 신청은 Supabase 서버에 안전하게 접수됩니다. 전송 실패 시에만 이 브라우저에 임시 저장됩니다."
+        : "서버 미연결 · 이 브라우저에만 임시 저장됩니다.";
+      tools.insertBefore(el, tools.firstChild);
+    }
+    setConnBadge(sbConfigured() ? "live" : "local");
+  }
+
+  function initOutboundTracking() {
+    document.addEventListener("click", function (ev) {
+      var a = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null;
+      if (!a) return;
+      var href = a.getAttribute("href") || "";
+      if (href.indexOf("tel:") === 0) {
+        trackEvent("tel_click", { link_scope: a.closest("#help") ? "help" : "page" });
+      } else if (/^https?:\/\//i.test(href) && a.getAttribute("target") === "_blank") {
+        var host = "";
+        try { host = new URL(href).hostname; } catch (e) {}
+        trackEvent("portal_click", { domain: host });
+      }
+    });
+  }
 
   /* ======================================================================
      테마 (기본 = 밝은 테마, 다크는 헤더 🌙/☀️ 토글 · localStorage evd_theme)
@@ -272,6 +358,10 @@
       $all(".chip", step).forEach(function (chip) {
         chip.addEventListener("click", function () {
           setDiagOption(group, chip.getAttribute("data-value"));
+          trackEvent("diag_complete", {
+            tool: "repair_diag",
+            brand: DIAG.sel.brand, warranty: DIAG.sel.warranty, symptom: DIAG.sel.symptom, part: DIAG.sel.part
+          });
         });
       });
     });
@@ -346,6 +436,9 @@
     }
     lines.push("요청사항: 자동차관리법 제58조에 따른 서면 정비견적서(부품 구분: 순정/OEM/재생 · 부품비·공임비 분리 · 작업 보증 기간 포함) 발급 가능 여부");
     lines.push("※ 참고용 요청서입니다. 실제 견적은 실차 진단 후 달라질 수 있으며, 정비메이트는 직접 정비를 수행하지 않습니다.");
+    if (lead.serverState === "ok") lines.push("※ 이 요청서는 서버(Supabase)에 안전하게 접수·저장되었습니다.");
+    else if (lead.serverState === "local") lines.push("※ 서버 전송에 실패해 이 브라우저(localStorage)에만 임시 저장되었습니다. 다시 시도할 수 있습니다.");
+    else lines.push("※ 이 요청서는 이 브라우저(localStorage)에 먼저 백업 저장되었습니다.");
     return lines.join("\n");
   }
 
@@ -407,7 +500,7 @@
       if (vehicle.length < 2) { setMsg("1) 차량 연식·모델명·증상 한 줄을 입력해 주세요.", "is-error"); $("#lead-vehicle").focus(); return; }
       if (region.length < 2) { setMsg("2) 방문 가능 권역(시/군/구)을 입력해 주세요.", "is-error"); $("#lead-region").focus(); return; }
       if (contact.length < 4) { setMsg("3) 연락을 받을 연락처를 입력해 주세요.", "is-error"); $("#lead-contact").focus(); return; }
-      if (!consentEl.checked) { setMsg("개인정보 수집·이용 동의에 체크해 주세요. (로컬 저장에만 사용됩니다)", "is-error"); consentEl.focus(); return; }
+      if (!consentEl.checked) { setMsg("개인정보 수집·이용 동의에 체크해 주세요. (서버 접수·브라우저 백업에 사용됩니다)", "is-error"); consentEl.focus(); return; }
 
       var now = new Date();
       var lead = {
@@ -420,7 +513,8 @@
         brand: DIAG.sel.brand,
         warranty: DIAG.sel.warranty,
         symptom: DIAG.sel.symptom,
-        part: DIAG.sel.part
+        part: DIAG.sel.part,
+        serverState: "pending"
       };
       lead.summary = buildLeadSummary(lead);
       var list = readLeads();
@@ -433,12 +527,49 @@
       summaryEl.textContent = lead.summary;
       out.hidden = false;
       metaEl.textContent = saved
-        ? ("저장 완료 · 이 브라우저(localStorage · evd_leads)에만 저장됨 · " + lead.created_at_local + " · 총 " + list.length + "건")
+        ? ("브라우저 백업 완료 · 서버로 전송 중 · " + lead.created_at_local + " · 총 " + list.length + "건")
         : ("브라우저 저장에 실패했지만 요청서는 생성되었습니다 · " + lead.created_at_local);
-      setMsg(saved
-        ? "사전 견적 요청서가 만들어졌고 이 브라우저에 저장되었습니다. (외부 전송 없음)"
-        : "요청서는 만들어졌지만 브라우저 저장에 실패했습니다. 요약을 직접 복사해 두세요.", saved ? "is-ok" : "is-error");
+      setMsg(saved ? "서버로 전송 중입니다…" : "요청서는 만들어졌지만 브라우저 저장에 실패했습니다. 요약을 직접 복사해 두세요.", saved ? "hint" : "is-error");
       renderHistory();
+
+      var submitBtn = $("#lead-submit");
+      if (submitBtn) submitBtn.disabled = true;
+      var payload = {
+        vehicle: vehicle.slice(0, 120),
+        region: region.slice(0, 80),
+        contact: contact.slice(0, 100),
+        brand: lead.brand || null,
+        warranty: lead.warranty || null,
+        symptom: lead.symptom || null,
+        part: lead.part || null,
+        summary: String(lead.summary || "").slice(0, 800),
+        consent: true,
+        source: "lead_form",
+        status: "new"
+      };
+      sbInsert(CFG.TABLE_LEADS || "car_leads", payload).then(function (r) {
+        if (submitBtn) submitBtn.disabled = false;
+        lead.serverState = r.ok ? "ok" : "local";
+        lead.summary = buildLeadSummary(lead);
+        var cur = readLeads();
+        for (var i = 0; i < cur.length; i++) if (cur[i].id === lead.id) cur[i] = lead;
+        writeLeads(cur);
+        if (leadPreview.id === lead.id) {
+          leadPreview.summary = lead.summary;
+          summaryEl.textContent = lead.summary;
+        }
+        if (r.ok) {
+          if (metaEl) metaEl.textContent = "서버 접수 완료 · Supabase 저장됨 · " + lead.created_at_local + " · 총 " + cur.length + "건";
+          setMsg(MSG_OK, "is-ok");
+          setConnBadge("live");
+        } else {
+          if (metaEl) metaEl.textContent = "임시 저장됨 · 이 브라우저(localStorage · evd_leads)에만 저장됨 · " + lead.created_at_local + " · 총 " + cur.length + "건";
+          setMsg(MSG_LOCAL, "is-error");
+          setConnBadge("local");
+        }
+        renderHistory();
+        trackEvent("lead_submit", { form: "car_leads", result: r.ok ? "server" : (sbConfigured() ? "fallback" : "local") });
+      });
     });
 
     var resetBtn = $("#lead-reset");
@@ -599,7 +730,9 @@
     lines.push("────────────────────────");
     lines.push("제출 서류: 사업자등록증 · 자동차정비업 등록증 사본 · (EV) 고전압 교육·절연장비 목록 · 배상책임보험 증서");
     lines.push("※ 등록 유형별 작업 허용 범위(시행규칙 제131조·별표 26)를 초과하는 작업은 입점·연결 대상에서 제외됩니다.");
-    lines.push("※ 이 초안은 브라우저(localStorage · evd_partner_draft)에만 저장되며 아직 서버로 전송되지 않았습니다.");
+    if (d.serverState === "ok") lines.push("※ 이 초안은 서버(Supabase)에 안전하게 접수·저장되었습니다. (브라우저 백업: localStorage · evd_partner_draft)");
+    else if (d.serverState === "local") lines.push("※ 서버 전송에 실패해 이 브라우저(localStorage · evd_partner_draft)에만 임시 저장되었습니다. 다시 시도할 수 있습니다.");
+    else lines.push("※ 이 초안은 브라우저(localStorage · evd_partner_draft)에 자동 저장됩니다. '초안 저장'을 누르면 서버(Supabase)로도 접수됩니다.");
     return lines.join("\n");
   }
 
@@ -611,6 +744,7 @@
     var msgEl = $("#pb-msg");
     var ids = ["pb-name", "pb-region", "pb-type", "pb-licno", "pb-specialty", "pb-ev", "pb-evsafety", "pb-intro"];
     var savedAt = null;
+    var lastServerState = "";
 
     function setMsg(text, cls) {
       if (!msgEl) return;
@@ -619,22 +753,74 @@
     }
     function updatePreview() {
       var d = collectPartnerForm();
+      if (lastServerState) d.serverState = lastServerState;
       draftEl.textContent = buildPartnerDraft(d, savedAt || (stamp(new Date()) + " (작성 중)"));
     }
     function saveDraft(silent) {
       var d = collectPartnerForm();
       savedAt = stamp(new Date());
       d._saved_at = savedAt;
+      if (lastServerState) d.serverState = lastServerState;
       var ok = lsSetJSON(LS_DRAFT, d);
-      if (metaEl) metaEl.textContent = ok ? ("이 브라우저에 저장됨 · " + savedAt + " · 외부 전송 없음") : "브라우저 저장에 실패했습니다.";
+      if (metaEl && !silent) metaEl.textContent = ok ? ("브라우저 백업 완료 · " + savedAt + " · 서버 접수는 '초안 저장' 버튼") : "브라우저 저장에 실패했습니다.";
       updatePreview();
-      if (!silent) setMsg(ok ? "입점 신청 초안을 이 브라우저에 저장했습니다. (외부 전송 없음)" : "브라우저 저장에 실패했습니다.", ok ? "is-ok" : "is-error");
+      if (!silent) setMsg(ok ? "입점 신청 초안을 이 브라우저에 백업했습니다. '초안 저장'을 누르면 서버로 접수됩니다." : "브라우저 저장에 실패했습니다.", ok ? "is-ok" : "is-error");
       return ok;
+    }
+
+    function submitPartner() {
+      var d = collectPartnerForm();
+      if (d.shop_name.length < 2) { setMsg("정비소명(사업자등록증 상호)을 2자 이상 입력해 주세요.", "is-error"); return; }
+      if (d.region.length < 1) { setMsg("권역(시/군/구)을 입력해 주세요.", "is-error"); return; }
+      savedAt = stamp(new Date());
+      d._saved_at = savedAt;
+      d.serverState = "pending";
+      lastServerState = "pending";
+      var ok = lsSetJSON(LS_DRAFT, d);
+      if (!ok) { setMsg("브라우저 저장에 실패했습니다.", "is-error"); return; }
+      updatePreview();
+      if (metaEl) metaEl.textContent = "브라우저 백업 완료 · 서버로 전송 중 · " + savedAt;
+      setMsg("저장 중… 서버로 전송 중입니다…", "hint");
+      var btn = $("#pb-save");
+      if (btn) btn.disabled = true;
+
+      var payload = {
+        shop_name: d.shop_name.slice(0, 80),
+        region: d.region.slice(0, 80),
+        license_type: d.license_type ? d.license_type.slice(0, 60) : null,
+        license_no: d.license_no ? d.license_no.slice(0, 60) : null,
+        specialty: d.specialty ? d.specialty.slice(0, 200) : null,
+        ev_status: d.ev_status ? d.ev_status.slice(0, 40) : null,
+        ev_safety: !!d.ev_safety,
+        intro: d.intro ? d.intro.slice(0, 1000) : null,
+        consent: true,
+        status: "pending"
+      };
+      sbInsert(CFG.TABLE_SHOPS || "car_shops", payload).then(function (r) {
+        if (btn) btn.disabled = false;
+        var st = r.ok ? "ok" : "local";
+        lastServerState = st;
+        var cur = lsGetJSON(LS_DRAFT, {}) || {};
+        cur.serverState = st;
+        lsSetJSON(LS_DRAFT, cur);
+        updatePreview();
+        if (r.ok) {
+          if (metaEl) metaEl.textContent = "서버 접수 완료 · Supabase 저장됨 · " + savedAt;
+          setMsg(MSG_OK, "is-ok");
+          setConnBadge("live");
+        } else {
+          if (metaEl) metaEl.textContent = "임시 저장됨 · 이 브라우저(evd_partner_draft)에만 저장됨 · " + savedAt;
+          setMsg(MSG_LOCAL, "is-error");
+          setConnBadge("local");
+        }
+        trackEvent("partner_submit", { form: "car_shops", result: r.ok ? "server" : (sbConfigured() ? "fallback" : "local") });
+      });
     }
 
     var stored = lsGetJSON(LS_DRAFT, null);
     if (stored && typeof stored === "object") {
       savedAt = stored._saved_at || null;
+      lastServerState = stored.serverState || "";
       if (stored.shop_name && $("#pb-name")) $("#pb-name").value = stored.shop_name;
       if (stored.region && $("#pb-region")) $("#pb-region").value = stored.region;
       if (stored.license_type && $("#pb-type")) $("#pb-type").value = stored.license_type;
@@ -643,7 +829,7 @@
       if (stored.ev_status && $("#pb-ev")) $("#pb-ev").value = stored.ev_status;
       if (stored.ev_safety && $("#pb-evsafety")) $("#pb-evsafety").checked = true;
       if (stored.intro && $("#pb-intro")) $("#pb-intro").value = stored.intro;
-      if (metaEl) metaEl.textContent = "이 브라우저에 저장된 초안을 불러왔습니다 · " + (savedAt || "");
+      if (metaEl) metaEl.textContent = "이 브라우저에 백업된 초안을 불러왔습니다 · " + (savedAt || "");
     } else if (metaEl) {
       metaEl.textContent = "아직 저장된 초안이 없습니다. 입력하면 자동 저장됩니다.";
     }
@@ -659,7 +845,7 @@
     });
 
     var saveBtn = $("#pb-save");
-    if (saveBtn) saveBtn.addEventListener("click", function () { saveDraft(false); });
+    if (saveBtn) saveBtn.addEventListener("click", function () { submitPartner(); });
 
     var copyBtn = $("#pb-copy");
     if (copyBtn) copyBtn.addEventListener("click", function () {
@@ -681,6 +867,7 @@
     if (clearBtn) clearBtn.addEventListener("click", function () {
       lsRemove(LS_DRAFT);
       savedAt = null;
+      lastServerState = "";
       ids.forEach(function (id) {
         var el = document.getElementById(id);
         if (!el) return;
@@ -745,15 +932,19 @@
         else setStatus("복사가 차단되었어요. 질문을 길게 눌러 직접 복사해 주세요.");
       });
     }
-    $all(".help-q-copy", root).forEach(function (btn) {
+    $all(".help-q-copy", root).forEach(function (btn, idx) {
       btn.addEventListener("click", function () {
         var q = btn.closest ? btn.closest(".help-q") : null;
         onCopy(q ? qText(q) : "", btn, "질문 1개를 복사했습니다.");
+        trackEvent("help_copy_question", { question_index: idx + 1 });
       });
     });
     var allBtn = document.getElementById("help-copy-all");
     if (allBtn) {
-      allBtn.addEventListener("click", function () { onCopy(allText(), allBtn, "3질문 전체를 복사했습니다."); });
+      allBtn.addEventListener("click", function () {
+        onCopy(allText(), allBtn, "3질문 전체를 복사했습니다.");
+        trackEvent("help_copy_all", { question_count: qEls.length });
+      });
     }
     var checks = $all(".help-q-check", root);
     function updateCount() {
@@ -775,6 +966,8 @@
   function init() {
     var page = document.body.getAttribute("data-page") || "";
     document.documentElement.setAttribute("data-brand", (CFG && CFG.BRAND_NAME) || "정비메이트");
+    initConnBadge();
+    initOutboundTracking();
     initTheme();
     if (page === "home") { initDiag(); initLead(); }
     if (page === "ev-check") initChecklist();
