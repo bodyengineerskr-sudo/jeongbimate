@@ -59,6 +59,31 @@
   ]
 }
 </script>
+<!-- AEO 100 (2026-12-29): WebSite + Organization JSON-LD -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://bodyengineerskr-sudo.github.io/jeongbimate/#website",
+      "name": "정비메이트",
+      "alternateName": "JeongbiMate",
+      "url": "https://bodyengineerskr-sudo.github.io/jeongbimate/",
+      "inLanguage": "ko-KR",
+      "description": "보증 만료 수입차·전기차 정비를 위해 공식 서비스센터와 등록 전문 사설의 비용 구조를 비교하고, 서면 정비견적서·부품 구분·배터리 보증 확인 포인트를 4개 입력으로 안내하는 무료 정보 비교 도구."
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://bodyengineerskr-sudo.github.io/jeongbimate/#organization",
+      "name": "정비메이트",
+      "alternateName": "JeongbiMate",
+      "url": "https://bodyengineerskr-sudo.github.io/jeongbimate/",
+      "description": "정비메이트는 자동차정비업 등록이 확인된 전문 업체와 차주를 연결하는 독립 민간 정보 비교 플랫폼이다. 직접 정비를 수행하지 않으며 법률·정비 진단 자문이 아니다."
+    }
+  ]
+}
+</script>
 <meta property="og:image" content="https://bodyengineerskr-sudo.github.io/jeongbimate/assets/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -105,7 +130,7 @@
     <div class="hero-copy">
       <p class="hero-kicker">보증 만료 수입차·전기차 · 등록 정비업체 투명 견적 비교</p>
       <h1 class="hero-title" id="hero-title">공식 센터 vs 전문 사설<br><span class="hero-accent">수리비 10초 비교</span></h1>
-      <p class="hero-sub">차량·보증 상태·증상·부품 기준 4가지만 고르면 점검 우선순위 3가지와 공식 서비스센터·등록 전문 사설의 비용 구조 차이, 보증 잔여 확인 포인트를 바로 보여 드립니다. 과장된 단정 금액 대신 '확인 필요 범위'로 안내합니다.</p>
+      <p class="hero-sub">차량·보증 상태·증상·부품 기준 4가지만 고르면 점검 우선순위 3가지와 공식 서비스센터·등록 전문 사설의 비용 구조 차이, 보증 잔여 확인 포인트를 보여 드립니다. 전기차 배터리 보증은 대표 예시 10년/20만 km·용량 70%이고 제조사·차량마다 다르며, 정비 의뢰 시 자동차관리법 제58조에 따른 서면 정비견적서와 부품(순정/OEM/재생) 구분을 확인하세요. 정비메이트는 직접 정비를 하지 않는 정보 비교 플랫폼이며, 단정 금액 대신 확인 필요 범위로 안내합니다.</p>
       <div class="hero-cta">
         <a class="evd-cta evd-cta-white" href="#diagnostic">10초 비교 진단 시작 <span aria-hidden="true">→</span></a>
         <a class="evd-cta evd-cta-ghost" href="ev-check.html">EV 보증 만료 체크리스트</a>
@@ -214,7 +239,7 @@
   <section class="card quiz-card" id="diagnostic" aria-labelledby="diag-title">
     <div class="quiz-head">
       <span class="quiz-badge">무료 · 10초 비교 진단</span>
-      <h2 id="diag-title">공식 센터 vs 전문 사설 — 내 차 수리비 구조부터 비교</h2>
+      <h2 id="diag-title">보증 만료 수입차·전기차, 공식 센터와 등록 전문 사설 정비비는 얼마나 다른가요?</h2>
       <p class="hint">4가지만 고르면 점검 우선순위 3가지 · 비용 구조 차이와 체크 포인트 · 보증 잔여 확인 알림 · 정비업 등록 구분 안내를 바로 보여 드립니다. 선택값은 서버로 전송되지 않습니다.</p>
     </div>
 
@@ -460,7 +485,7 @@
   <!-- ===================== 직하단 3문항 견적 문의 폼 ===================== -->
   <section class="card lead-card" id="lead" aria-labelledby="lead-title">
     <div class="card-head">
-      <h2 id="lead-title">등록 전문정비소 2곳 사전 견적 요청서 만들기</h2>
+      <h2 id="lead-title">등록 전문정비소 2곳에 사전 견적은 어떻게 요청하나요?</h2>
       <p class="hint">3문항만 입력하면 복붙용 '사전 견적 요청서'가 자동으로 만들어집니다. 제출하면 <b>서버(Supabase)에 안전하게 접수</b>되고 내 브라우저(localStorage · <code>evd_leads</code>)에도 백업 저장됩니다(전송 실패 시에만 브라우저에 임시 저장).</p>
     </div>
     <form class="lead-form" id="lead-form" novalidate>
@@ -530,7 +555,7 @@
   <!-- ===================== 가이드 ===================== -->
 <section class="card" id="guides" aria-labelledby="guides-title">
   <div class="card-head">
-    <h2 id="guides-title">정비 분쟁·전기차 보증 가이드</h2>
+    <h2 id="guides-title">정비견적서 발급 의무와 전기차 배터리 보증은 어떻게 확인하나요?</h2>
     <p class="hint">서면 정비견적서 발급 의무와 전기차·수입차 고전압 보증 확인 항목을 정리했습니다.</p>
   </div>
   <div class="grid-2">
@@ -553,6 +578,26 @@
     <p class="hint">이 페이지는 정보 제공 목적이며 법률·정비 진단 자문이 아닙니다. 실제 견적과 작업 가능 여부는 관할 지자체에 등록된 정비업체의 실차 진단과 서면 정비견적서로 확인하세요. 사전 견적 요청서·입점 신청은 제출 시 서버(Supabase)에 접수되며 이 브라우저에도 백업됩니다. 방문 통계는 Google Analytics 4(GA4) 익명 통계만 사용하며 외부 폰트·광고는 사용하지 않습니다.</p>
     <p class="footer-links"><a href="legal.html">법적 고지·출처·개인정보처리방침</a> — 자동차관리법 제53조·제58조·제79조, 시행규칙 제131조·제132조·제134조, 분쟁 예방·신고 안내(관할 지자체·소비자상담센터 1372).</p>
     <p class="footer-links"><a href="ev-check.html">EV 체크리스트</a> · <a href="quote-guide.html">정비견적서 가이드</a> · <a href="partners.html">등록 정비소 입점 안내</a> · <a href="quote-guide.html#parts">순정 vs OEM·재생 비교</a> · <a href="quote-guide.html#scope">정비업 등록 유형별 작업 범위</a></p>
+    <!-- ▼ MATE_FAMILY_SNIPPET:jeongbimate ▼ -->
+    <style>
+    .mate-family{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:14px 0 4px;padding-top:12px;border-top:1px dashed var(--line);font-size:12.5px;line-height:1.5;color:var(--muted);word-break:keep-all}
+    .mate-family__label{font-weight:700;letter-spacing:.01em}
+    .mate-family a{color:var(--text);font-weight:600;text-decoration:none;white-space:nowrap;padding:2px 0;border-bottom:1px solid transparent}
+    .mate-family a:hover,.mate-family a:focus-visible{color:var(--brand);border-bottom-color:var(--brand)}
+    .mate-family a:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:3px}
+    .mate-family__self{color:var(--brand);font-weight:800;white-space:nowrap}
+    @media (max-width:430px){.mate-family{gap:4px 10px;font-size:12px}}
+    </style>
+    <nav class="mate-family" aria-label="메이트 패밀리">
+      <span class="mate-family__label">메이트 패밀리</span>
+      <a href="https://bodyengineerskr-sudo.github.io/stock-compare-hub/?utm_source=jeongbimate&amp;utm_medium=footer&amp;utm_campaign=mate_family" target="_blank" rel="noopener" data-mf="jusikmate">주식메이트</a>
+      <a href="https://bodyengineerskr-sudo.github.io/yoyangmate/?utm_source=jeongbimate&amp;utm_medium=footer&amp;utm_campaign=mate_family" target="_blank" rel="noopener" data-mf="yoyangmate">요양메이트</a>
+      <a href="https://bodyengineerskr-sudo.github.io/safetylawmate-site/?utm_source=jeongbimate&amp;utm_medium=footer&amp;utm_campaign=mate_family" target="_blank" rel="noopener" data-mf="safetylawmate">안전법규메이트</a>
+      <span class="mate-family__self" aria-current="page">정비메이트</span>
+      <a href="https://bodyengineerskr-sudo.github.io/lottocheckmate/?utm_source=jeongbimate&amp;utm_medium=footer&amp;utm_campaign=mate_family" target="_blank" rel="noopener" data-mf="lottocheckmate">로또체크메이트</a>
+    </nav>
+    <script>document.querySelectorAll('.mate-family a[data-mf]').forEach(function(a){a.addEventListener('click',function(){if(window.gtag){window.gtag('event','family_nav_click',{from_site:'jeongbimate',to_site:a.dataset.mf});}});});</script>
+    <!-- ▲ MATE_FAMILY_SNIPPET:jeongbimate ▲ -->
     <p class="hint">기준일 2026-12-27 · 법령 원문: 국가법령정보센터 자동차관리법 [시행 2026.12.17.] [법률 제21817호] · 같은 법 시행규칙 [시행 2026.12.17.] [국토교통부령 제1653호] · 같은 법 시행령 [시행 2026.12.3.] [대통령령 제36376호] 확인 기준. 법령은 개정될 수 있으므로 최신 원문을 확인하세요.</p>
   </div>
 </footer>
